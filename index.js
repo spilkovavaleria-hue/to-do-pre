@@ -19,6 +19,45 @@ function loadTasks() {
 	return items;
 }
 
+function handleDeleteClick(event) {
+	const itemElement = event.currentTarget.closest(".to-do__item");
+	
+	itemElement.remove();
+
+	const items = getTasksFromDOM();
+	saveTasks(items);
+}
+
+function handleDuplicateClick(event) {
+	const itemElement = event.currentTarget.closest(".to-do__item");
+	const textElement = itemElement.querySelector(".to-do__item-text");
+	
+	const itemName = textElement.textContent;
+	const newItem = createItem(itemName);
+
+	listElement.prepend(newItem);
+
+	const items = getTasksFromDOM();
+	saveTasks(items);
+}
+
+function handleEditClick(event) {
+	const itemElement = event.currentTarget.closest(".to-do__item");
+	const textElement = itemElement.querySelector(".to-do__item-text");
+
+	textElement.setAttribute("contenteditable", "true");
+	textElement.focus();
+}
+
+function handleTextBlur(event) {
+	const textElement = event.currentTarget;
+
+	textElement.setAttribute("contenteditable", "false");
+
+	const items = getTasksFromDOM();
+	saveTasks(items);
+}
+
 function createItem(item) {
 	const template = document.getElementById("to-do__item-template");
 	const clone = template.content.querySelector(".to-do__item").cloneNode(true);
@@ -29,34 +68,10 @@ function createItem(item) {
 
 	textElement.textContent = item;
 
-	deleteButton.addEventListener("click", () => {
-		clone.remove();
-
-		const items = getTasksFromDOM();
-		saveTasks(items);
-	});
-
-	duplicateButton.addEventListener("click", () => {
-		const itemName = textElement.textContent;
-		const newItem = createItem(itemName);
-
-		listElement.prepend(newItem);
-
-		const items = getTasksFromDOM();
-		saveTasks(items);
-	});
-
-	editButton.addEventListener("click", () => {
-		textElement.setAttribute("contenteditable", "true");
-		textElement.focus();
-	});
-
-	textElement.addEventListener("blur", () => {
-		textElement.setAttribute("contenteditable", "false");
-
-		const items = getTasksFromDOM();
-		saveTasks(items);
-	});
+	deleteButton.addEventListener("click", handleDeleteClick);
+	duplicateButton.addEventListener("click", handleDuplicateClick);
+	editButton.addEventListener("click", handleEditClick);
+	textElement.addEventListener("blur", handleTextBlur);
 
 	return clone;
 }
